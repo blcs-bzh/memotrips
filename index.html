@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Notre voyage de noces</title>
+<meta name="claude:search" content="Petit jeu de conduite pour téléphone : on pilote un van vert « Just Married » en 3D sur une carte illustrée de la Nouvelle-Zélande, d'Auckland à Queenstown. Chaque étape atteinte ouvre un album de photos de voyage. On ramasse des cœurs, on klaxonne les moutons, on relit les avis laissés aux étoiles dorées, on revoit tout en diaporama plein écran, on change de station sur l'autoradio et on prend le ferry. On peut ajouter ses propres photos, placées sur la carte grâce à leur position GPS. Jeu de road trip, carte interactive, album photo souvenir.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&family=Lora:ital,wght@1,600&display=swap">
+<style>
+:root{color-scheme:light;--mer:#135767;--nuit:#0d3b47;--vert:#0a5c3a;--van:#52bd27;--violet:#5a2a8c;--creme:#fdfbf5;--encre:#30283c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--mer);color:var(--creme);font:500 16px/1.45 "Fira Sans",system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+h1,h2,h3{font:italic 600 40px/1.08 Lora,Georgia,serif;margin:0;text-wrap:balance}
+button{font:600 17px/1 "Fira Sans",system-ui,sans-serif;border:0;border-radius:999px;min-height:48px;padding:0 24px;color:#fff;background:var(--violet);cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd257;outline-offset:3px}
+button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+img{-webkit-user-drag:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#jeu{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.haut{position:fixed;top:calc(var(--t) + 12px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.haut>*{pointer-events:auto}
+.panneau{background:var(--vert);border-radius:12px;padding:4px;box-shadow:0 4px 0 #063d27,0 10px 22px #0005;max-width:58vw}
+.panneau>div{border:2px solid #fff;border-radius:9px;padding:6px 13px 8px}
+.panneau small{display:block;font-size:13px;font-weight:500;opacity:.88}
+.panneau b{font-size:19px;line-height:1.15;font-weight:600;display:block}
+.rond{width:52px;height:52px;min-height:52px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--creme);color:var(--violet);box-shadow:0 3px 0 #cfc6b3,0 8px 18px #0004}
+.rond:active{transform:translateY(2px)}
+.rond[aria-pressed=true]{background:var(--van);color:#fff;box-shadow:0 3px 0 #347f16,0 8px 18px #0004}
+.colonne{display:grid;gap:10px;justify-items:end}
+#album-b{display:flex;align-items:center;gap:9px;background:var(--creme);color:var(--encre);padding:0 16px 0 13px;height:52px;box-shadow:0 3px 0 #cfc6b3,0 8px 18px #0004}
+#album-b svg{color:var(--violet)}
+.coeurs{display:flex;align-items:center;gap:6px;background:#0d3b47d9;border-radius:99px;padding:6px 13px;font-weight:600}
+.coeurs svg{width:17px;height:17px;fill:#ff6f8a}
+.bas{position:fixed;left:16px;right:16px;bottom:calc(var(--b) + 18px);display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.bas>*{pointer-events:auto}
+.bas .rond{width:66px;height:66px;min-height:66px}
+.bas svg{width:31px;height:31px}
+#action{position:fixed;left:50%;bottom:calc(var(--b) + 104px);transform:translateX(-50%);white-space:nowrap;min-height:56px;padding:0 28px;font-size:18px;box-shadow:0 4px 0 #3b1a60,0 12px 26px #0006}
+#onde{background:#0d3b47d9;border-radius:99px;padding:7px 14px;font-size:15px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#onde.vu{opacity:1}
+#radio{position:fixed;z-index:3;top:calc(var(--t) + 172px);right:12px;width:min(340px,calc(100vw - 24px));padding:14px;border-radius:20px;background:linear-gradient(#3a3f45,#24282d);box-shadow:inset 0 1px 0 #ffffff40,0 5px 0 #15181b,0 18px 34px #0007}
+.cadran{position:relative;height:62px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,#5b3a12 0 1.5px,#0000 1.5px 5%) 0 100%/100% 16px no-repeat,linear-gradient(#ffe2a0,#ffc65c);box-shadow:inset 0 2px 7px #0007;color:#4a2c08}
+.cadran b{position:absolute;left:14px;top:9px;font:italic 600 27px/1 Lora,Georgia,serif}
+#aiguille{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#d8342c;box-shadow:1px 0 3px #0006;transition:left .5s cubic-bezier(.3,1.300,.5,1)}
+.nom{padding:12px 2px 12px}.nom strong{display:block;font:italic 600 24px/1.1 Lora,Georgia,serif}.nom span{font-size:15px;opacity:.85}
+.touches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.touches button,.reglages button{padding:0;border-radius:10px;min-height:48px;background:#f4efe2;color:#30283c;box-shadow:0 3px 0 #a79f8c}
+.touches button:active,.reglages button:active{transform:translateY(2px);box-shadow:0 1px 0 #a79f8c}
+.touches button[aria-pressed=true]{background:var(--van);color:#0b2c06;box-shadow:0 3px 0 #347f16}
+.reglages{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.reglages button{min-height:44px;font-size:15px;background:#4b5158;color:#c3c9ce;box-shadow:0 3px 0 #1c1f23}
+.reglages button::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;background:#22262a}
+.reglages button[aria-pressed=true]{color:#fff}.reglages button[aria-pressed=true]::before{background:#7ee04a;box-shadow:0 0 7px #7ee04a}
+#aide{position:fixed;left:50%;bottom:calc(var(--b) + 106px);transform:translateX(-50%);background:#0d3b47e8;border-radius:16px;padding:12px 18px;text-align:center;width:min(310px,82vw);pointer-events:none;transition:opacity .5s}
+</style>
+<canvas id="jeu" tabindex="0" aria-label="Carte de la Nouvelle-Zélande. Faites glisser le doigt, ou utilisez les flèches du clavier, pour conduire le van."></canvas>
+<div id="hud" hidden>
+  <div class="haut">
+    <div class="panneau" aria-live="polite"><div><small id="et1">Prochaine étape</small><b id="et2">Auckland</b></div></div>
+    <div class="colonne">
+      <button id="album-b" aria-label="Ouvrir la carte et l'album"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 4-5 5 6"/></svg><span id="compte">0/12</span></button>
+      <div class="coeurs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C3 14 2 9 4 6c2-3 6-3 8 1 2-4 6-4 8-1 2 3 1 8-8 15z"/></svg><span id="nc">0</span></div>
+      <button id="son" class="rond" aria-label="Radio" aria-expanded="false" aria-controls="radio"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8 17 3.500"/><circle cx="8.500" cy="14" r="2.600"/><path d="M14.500 12h3.500M14.500 16h3.500"/></svg></button>
+      <button id="photo-b" class="rond" aria-label="Ajouter des photos"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button>
+      <div id="onde" aria-live="polite"></div>
+    </div>
+  </div>
+  <div id="radio" role="group" aria-label="Autoradio" hidden>
+    <div class="cadran"><i id="aiguille"></i><b id="freq"></b></div>
+    <div class="nom"><strong id="rn"></strong><span id="rg"></span></div>
+    <div class="touches" id="touches"></div>
+    <div class="reglages"><button id="rp" aria-pressed="true">Radio</button><button id="rb" aria-pressed="true">Bruitages</button></div>
+  </div>
+  <div id="aide">Posez le doigt n'importe où et faites&#8209;le glisser pour conduire</div>
+  <button id="action" hidden></button>
+  <div class="bas">
+    <button id="auto" class="rond" aria-label="Pilote automatique" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.200"/><path d="M3.500 10.500 9.800 12M20.500 10.500 14.200 12M12 14.200V21"/></svg></button>
+    <button id="klaxon" class="rond" aria-label="Klaxonner"><svg viewBox="0 0 24 24"><path d="M3 10v4h3l9 4V6l-9 4z"/><path d="M18.500 8.500a5 5 0 0 1 0 7M7 14l1 5h3l-1-3.600"/></svg></button>
+  </div>
+</div>
+
+<style>
+#accueil{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(var(--t) + 7vh) 20px calc(var(--b) + 5vh);background:linear-gradient(#0d3b47f2 0,#0d3b4799 34%,#0d3b4700 55%,#0d3b47d9 100%);transition:opacity .6s}
+#accueil h1{font-size:clamp(46px,14vw,82px);text-shadow:0 3px 24px #0006}
+#accueil p{margin:12px auto 0;font-size:18px;max-width:22em;text-wrap:balance}
+#accueil img{width:min(92vw,470px,56vh);filter:drop-shadow(0 0 0 #0000)}
+#jouer{min-height:62px;font-size:21px;padding:0 46px;background:var(--van);color:#0b2c06;box-shadow:0 5px 0 #347f16,0 16px 30px #0006}
+#jouer:disabled{background:#cfd8cf;box-shadow:0 5px 0 #97a397}
+#zero{background:none;min-height:44px;font-size:15px;font-weight:500;text-decoration:underline;margin-top:8px}
+</style>
+<section id="accueil">
+  <div><h1>Notre voyage de noces</h1><p>Prenez le volant, traversez la Nouvelle&#8209;Zélande et retrouvez nos photos à chaque étape.</p></div>
+  <img src="heros.webp" alt="Petit van vert en 3D avec « Just Married », une planche de surf et des valises sur le toit">
+  <div><button id="jouer" disabled>Chargement…</button><br><button id="zero" hidden>Recommencer depuis le début</button></div>
+</section>
+
+<style>
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;color:var(--creme);background:var(--nuit);overflow:hidden}
+dialog::backdrop{background:var(--nuit)}
+dialog[open]{animation:monte .38s cubic-bezier(.2,.9,.3,1)}
+@keyframes monte{from{transform:translateY(8%);opacity:0}}
+#vue[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#vue header{padding:calc(var(--t) + 18px) 70px 8px;text-align:center}
+#vue header p{margin:4px 0 0;opacity:.85}
+.fermer{position:absolute;top:calc(var(--t) + 14px);right:14px;z-index:2}
+#rail{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#rail::-webkit-scrollbar{display:none}
+#rail figure{flex:0 0 100%;margin:0;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:10px 18px;height:100%}
+.pola{background:var(--creme);padding:12px 12px 0;box-shadow:0 18px 40px #0007;display:flex;flex-direction:column;max-height:100%;max-width:min(100%,620px);border-radius:3px}
+figure:nth-child(odd) .pola{transform:rotate(-1.400deg)}
+figure:nth-child(even) .pola{transform:rotate(1.200deg)}
+.pola img,.pola video{display:block;max-width:100%;min-height:0;flex:0 1 auto;object-fit:contain;max-height:calc(100dvh - 330px);background:#d9d3c4}
+.pola figcaption{color:var(--encre);font:italic 600 21px/1.2 Lora,Georgia,serif;text-align:center;padding:13px 6px 16px}
+#vue footer{padding:8px 18px calc(var(--b) + 20px);display:grid;grid-template-columns:52px 1fr 52px;gap:12px;align-items:center}
+.points{grid-column:1/-1;display:flex;justify-content:center;gap:9px;height:12px;align-items:center}
+.points i{width:9px;height:9px;border-radius:9px;background:#ffffff55;transition:width .25s,background .25s}
+.points i.ici{width:26px;background:#fff}
+#suite{min-height:56px;font-size:18px;padding:0 12px;background:var(--van);color:#0b2c06}
+#prec,#svt{box-shadow:none}
+#prec:disabled,#svt:disabled{opacity:.25}
+#fin{text-align:center}
+#fin[open]{display:grid;place-items:center;overflow-y:auto;padding:calc(var(--t) + 24px) 22px calc(var(--b) + 24px)}
+#fin h2{font-size:clamp(42px,12vw,64px)}
+#fin dl{display:flex;justify-content:center;gap:26px;margin:26px 0}
+#fin dt{font-size:15px;opacity:.85}#fin dd{margin:0;font:italic 600 44px/1 Lora,Georgia,serif}
+#fin dl div{display:flex;flex-direction:column-reverse;gap:4px}
+#fin img{width:min(78vw,360px)}
+#fin .choix{display:grid;gap:12px;justify-items:center}
+#fin .choix .clair{background:var(--creme);color:var(--violet)}
+</style>
+<dialog id="vue" aria-labelledby="vt">
+  <button class="rond fermer" data-ferme aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <header><h2 id="vt"></h2><p id="vs"></p></header>
+  <div id="rail" tabindex="0" aria-label="Photos"></div>
+  <footer><div class="points" id="points"></div><button class="rond" id="prec" aria-label="Photo précédente"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="suite">Reprendre la route</button><button class="rond" id="svt" aria-label="Photo suivante"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></footer>
+</dialog>
+
+<style>
+#album[open]{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#album .fermer{position:fixed}
+#album .in{max-width:760px;margin:auto;padding:calc(var(--t) + 22px) 18px calc(var(--b) + 40px)}
+#album h2{padding-right:64px}
+#carte{position:relative;margin:18px auto 26px;width:min(100%,370px);aspect-ratio:391/465;border-radius:18px;overflow:hidden;background:var(--mer)}
+#carte img,#carte svg{position:absolute;inset:0;width:100%;height:100%}
+.lieu{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;padding:12px 0;border-top:1px solid #ffffff2e;min-height:88px;font-size:20px;color:inherit}
+.lieu span span{display:block;font:400 15px/1.35 "Fira Sans",sans-serif;opacity:.82;margin-top:5px}
+.lieu:disabled{cursor:default;opacity:.6}
+.pile{position:relative;height:74px}
+.pile img{position:absolute;width:56px;height:66px;object-fit:cover;border:4px solid var(--creme);border-bottom-width:9px;background:var(--creme);box-shadow:0 3px 8px #0006}
+.pile img:nth-child(1){left:2px;top:4px;transform:rotate(-7deg)}.pile img:nth-child(2){left:28px;top:0;transform:rotate(3deg)}.pile img:nth-child(3){left:54px;top:5px;transform:rotate(9deg)}
+.pile.v{display:grid;place-items:center;border:2px dashed #ffffff70;border-radius:10px;width:104px}
+</style>
+<dialog id="album" aria-labelledby="at">
+  <button class="rond fermer" data-ferme aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="in"><h2 id="at">Carte et album</h2><div class="outils"><button class="ajoute"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>Ajouter des photos</button><button class="vert" id="diapo-b"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>Diaporama</button><button class="clair" id="mes-b">Nos photos ajoutées (0)</button></div><div id="carte"><img src="mini.webp" alt="Carte de la Nouvelle-Zélande"><svg id="cs" viewBox="0 0 782 930" aria-hidden="true"></svg></div><div id="liste"></div></div>
+</dialog>
+<dialog id="fin" aria-labelledby="ft"><div>
+  <h2 id="ft">Vous êtes arrivés !</h2>
+  <dl><div><dt>étapes</dt><dd>12</dd></div><div><dt>photos</dt><dd id="fp"></dd></div><div><dt>cœurs</dt><dd id="fc"></dd></div></dl>
+  <img src="heros.webp" alt="">
+  <div class="choix"><button id="f3" class="vert">Voir le diaporama</button><button id="f1">Revoir l'album</button><button id="f2" class="clair">Continuer à rouler</button></div>
+</div></dialog>
+
+<style>
+/* --- avis Google et photos ajoutees --- */
+.outils{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.outils button{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 18px 0 14px}
+.outils .clair{background:var(--creme);color:var(--violet)}
+#album h3{font-size:28px;margin:30px 0 4px}
+#album .note{margin:0 0 10px;opacity:.82;font-size:15px}
+.avis-l{grid-template-columns:52px minmax(0,1fr) auto}
+.etoile{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ffd257;color:#5a3a00;box-shadow:0 3px 0 #b88c1c}
+.etoile svg{width:24px;height:24px;fill:currentColor;stroke:none}
+.lieu small{font:500 14px/1 "Fira Sans",sans-serif;opacity:.7;white-space:nowrap}
+.petit{max-width:560px;margin:auto;height:auto!important;max-height:calc(100dvh - 40px)!important;border-radius:22px;inset:0;position:fixed}
+#avis[open],#mes[open]{display:block;overflow-y:auto}
+#avis .in,#mes .in{padding:26px 22px 24px}
+#avis h2{font-size:32px;padding-right:56px}
+#avis .adr{opacity:.8;font-size:15px;margin:8px 0 14px}
+#avis .stars{color:#ffd257;font-size:26px;letter-spacing:3px}
+#avis blockquote{margin:14px 0;padding:16px 18px;background:var(--creme);color:var(--encre);border-radius:6px 18px 18px 18px;font:italic 600 20px/1.35 Lora,Georgia,serif}
+#avis .det{font-size:15px;opacity:.85}
+#avis .fermer,#mes .fermer{position:absolute;top:14px;right:14px}
+#avis .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#avis a{color:#ffd257;font-weight:600}
+#mes h2{font-size:32px;padding-right:56px}
+#mes .ph{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #ffffff2e;align-items:start}
+#mes .ph img{width:96px;height:110px;object-fit:cover;border:4px solid var(--creme);border-bottom-width:10px;background:var(--creme)}
+#mes .ou{font-size:15px;margin:0 0 8px}
+#mes .ou b{color:#9be87a}#mes .ou b.non{color:#ffd257}
+#mes select,#mes input{width:100%;font:500 16px "Fira Sans",sans-serif;min-height:44px;border-radius:10px;border:0;padding:0 12px;margin-bottom:8px;background:var(--creme);color:var(--encre)}
+#mes .sup{min-height:40px;font-size:15px;background:none;border:1px solid #ffffff60;padding:0 14px}
+#mes .vide{opacity:.8}
+#mes .charge{padding:12px 0;font-size:16px}
+#photo-b{position:relative}
+</style>
+<dialog id="avis" class="petit" aria-labelledby="avt"><button class="rond fermer" data-ferme aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="in">
+  <h2 id="avt"></h2><div class="adr" id="ava"></div><div class="stars" id="avn"></div><blockquote id="avx"></blockquote><div class="det" id="avd"></div>
+  <div class="actions"><button id="avr">Reprendre la route</button></div>
+</div></dialog>
+<dialog id="mes" class="petit" aria-labelledby="mt"><button class="rond fermer" data-ferme aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="in">
+  <h2 id="mt">Nos photos ajoutées</h2>
+  <p class="note">Le lieu est lu dans les données GPS de chaque photo. Vous pouvez le corriger et ajouter une légende.</p>
+  <div class="outils"><button class="ajoute"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter des photos</button></div>
+  <div id="mliste"></div>
+</div></dialog>
+<style>
+#diapo{background:#000;color:#fff}
+#diapo[open]{display:block}
+#diapo .sc{position:absolute;inset:0;overflow:hidden}
+#diapo .sc>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.1s ease}
+#diapo .sc>.on{opacity:1}
+#diapo .sc>img.on{animation:kb var(--d,6s) linear forwards}
+@keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.12) translate(var(--kx,1.5%),var(--ky,-1%))}}
+#diapo .flou{object-fit:cover;filter:blur(28px) brightness(.45);transform:scale(1.2)!important;animation:none!important}
+#diapo .legende{position:absolute;left:0;right:0;bottom:0;padding:70px 22px calc(var(--b) + 22px);background:linear-gradient(#0000,#000d);pointer-events:none}
+#diapo .legende b{display:block;font:italic 600 clamp(26px,7vw,40px)/1.1 Lora,Georgia,serif}
+#diapo .legende span{display:block;margin-top:4px;font-size:16px;opacity:.88}
+#diapo .barre{height:4px;border-radius:4px;background:#ffffff40;margin-top:14px;overflow:hidden}
+#diapo .barre i{display:block;height:100%;width:0;background:#fff}
+#diapo .haut2{position:absolute;top:calc(var(--t) + 14px);left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;z-index:2}
+#diapo .haut2 div{display:flex;gap:10px}
+#diapo .rond{background:#000a;color:#fff;box-shadow:none;border:1px solid #ffffff40}
+#diapo .compte{align-self:center;background:#000a;border-radius:99px;padding:6px 12px;font-size:15px}
+#diapo .zone{position:absolute;inset:0;background:none;border-radius:0;min-height:0;padding:0}
+#diapo .vide{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:18px}
+#fin .choix .vert{background:var(--van);color:#0b2c06}
+.outils .vert{background:var(--van);color:#0b2c06}
+</style>
+<dialog id="diapo" aria-label="Diaporama du voyage">
+  <div class="sc" id="dsc"></div>
+  <button class="zone" id="dzone" aria-label="Pause ou lecture"></button>
+  <div class="legende"><b id="dt"></b><span id="ds"></span><div class="barre"><i id="dbar"></i></div></div>
+  <div class="vide" id="dvide" hidden>Roulez jusqu'à une première étape, ou ajoutez vos photos, pour lancer le diaporama.</div>
+  <div class="haut2"><div><button class="rond" id="dprec" aria-label="Photo précédente"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="rond" id="dpause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="rond" id="dsvt" aria-label="Photo suivante"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><span class="compte" id="dn"></span></div>
+  <button class="rond" data-ferme aria-label="Fermer le diaporama"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</dialog>
+<input type="file" id="fichier" accept="image/*,.heic,.heif" multiple hidden>
+
+<script src="data.js"></script>
+<script>
+{
+// ------------------------------------------------ etapes et photos
+const LIEUX=[
+ {id:'auckland',n:'Auckland',s:'Le grand départ',p:[['IMG_2666','On prépare la route'],['VIKJ8129','Le van est à nous !']]},
+ {id:'hobbiton',n:'Hobbiton',s:'Au pays des Hobbits',p:[['IMG_2728','La Comté'],['IMG_2736','Un nouvel ami'],['IMG_2726','Chez les Hobbits']]},
+ {id:'rotorua',n:'Rotorua',s:'Terres fumantes',p:[['HRDR7460','Nous deux'],['IMG_2802','Wai-O-Tapu'],['IMG_2820','Vert fluo']]},
+ {id:'taupo',n:'Taupō',s:"L'eau turquoise",p:[['IMG_2863','Huka Falls'],['IMG_2903','Craters of the Moon'],['IMG_2937','Pause bien méritée']]},
+ {id:'wellington',n:'Wellington',s:"Au bout de l'île du Nord",p:[['IMG_3008','En route vers le sud'],['IMG_3021','Rencontre sur la plage'],['IMG_3022','Wellington']]},
+ {id:'mer',n:'En mer',s:"Cap sur l'île du Sud",p:[['IMG_3033','Sur le ferry'],['IMG_3054','Marlborough Sounds']]},
+ {id:'kaikoura',n:'Kaikōura',s:"Au bord de l'océan",p:[['IMG_3074','Kaikōura'],['IMG_3083','Fish & chips !'],['IMG_3086','Soirée cocon']]},
+ {id:'christchurch',n:'Christchurch',s:"Vue d'en haut",p:[['IMG_3094',"Christchurch vue d'en haut"],['HYSC3318','Heureux'],['IMG_3102','Le soir tombe']]},
+ {id:'aoraki',n:'Aoraki / Mont Cook',s:'Les Alpes du Sud',p:[['IMG_3119','Les Alpes du Sud'],['IMG_3126','Hooker Valley'],['IMG_3143',"C'est par là !"]]},
+ {id:'pukaki',n:'Lac Pukaki',s:'Sur la route, le long du lac',p:[['lac.mp4','Sur la route'],['IMG_3114','Ciel immense'],['IMG_3111','Bleu glacier']]},
+ {id:'tekapo',n:'Lac Tekapo',s:"L'église au bord de l'eau",p:[['IMG_3175','Le bon berger'],['QHPE4723','Notre maison'],['IMG_3179','Au bord du lac']]},
+ {id:'queenstown',n:'Queenstown',s:'Dernière étape',p:[['IMG_3183',"L'arrivée"],['IMG_3187','Lac Wakatipu'],['IMG_3191','Le printemps']]}];
+const FIN={id:'fin',n:'La fin du voyage',s:'',p:[['IMG_3203','Sac au dos'],['IMG_3212','Santé !']]};
+const PAR=Object.fromEntries(LIEUX.map(l=>[l.id,l])),TOT=LIEUX.concat(FIN).reduce((a,l)=>a+l.p.length,0);
+const $=i=>document.getElementById(i),cv=$('jeu'),cx=cv.getContext('2d'),MU=2.17,EL=Math.sin(48*Math.PI/180),PI2=Math.PI*2;
+const doux=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+
+// ------------------------------------------------ etat et sauvegarde
+const CLE='nz-voyage-1',depart=()=>({v:[],h:[],x:G.N[2][0],y:G.N[2][1],a:1.3,station:0,radio:true,bruit:true,auto:false,fini:false});
+let E=depart(),mode='accueil',vit=0,vu=false,arrive=0,transit=null;
+const lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))}catch{return null}};
+const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch{}};
+const adopte=d=>{if(d&&Array.isArray(d.v)&&Array.isArray(d.h)&&isFinite(d.x)&&isFinite(d.y)){E={...depart(),...d,v:d.v.filter(i=>PAR[i])};if(d.son===false&&d.radio===undefined)E.radio=E.bruit=false;delete E.son;E.station=RADIOS[E.station]?E.station:0;if(!terre(E.x,E.y)){E.x=G.N[2][0];E.y=G.N[2][1]}}};
+
+// ------------------------------------------------ terrain
+const mask=new Uint8Array(G.mw*G.mh);G.rle.forEach((r,y)=>{for(let i=0;i<r.length;i+=2)mask.fill(1,y*G.mw+r[i],y*G.mw+r[i+1])});
+function terre(x,y){x=Math.round(x+39.5);y=Math.round(y+39.5);return x>=0&&y>=0&&x<G.mw&&y<G.mh&&mask[y*G.mw+x]===1}
+// graphe des routes
+const noeuds=[],lien=[];const chaine=(P,ile)=>{const d=noeuds.length;P.forEach((p,i)=>{noeuds.push({x:p[0],y:p[1],ile});lien.push([]);if(i){lien[d+i].push(d+i-1);lien[d+i-1].push(d+i)}});return d};
+chaine(G.N,0);const s1=chaine(G.S1,1),s2=chaine(G.S2,1);
+{let b=s1,m=1e9;for(let i=s1;i<s2;i++){const d=dist(noeuds[i].x,noeuds[i].y,noeuds[s2].x,noeuds[s2].y);if(d<m){m=d;b=i}}lien[b].push(s2);lien[s2].push(b)}
+const proche=(x,y,ile)=>{let b=0,m=1e9;noeuds.forEach((n,i)=>{if(ile!==undefined&&n.ile!==ile)return;const d=dist(n.x,n.y,x,y);if(d<m){m=d;b=i}});return b};
+const chemin=(a,b)=>{const pr=new Int32Array(noeuds.length).fill(-1),f=[a];pr[a]=a;for(let q=0;q<f.length&&pr[b]<0;q++)for(const j of lien[f[q]])if(pr[j]<0){pr[j]=f[q];f.push(j)}const r=[b];while(r[r.length-1]!==a)r.push(pr[r[r.length-1]]);return r.reverse()};
+const cible=()=>LIEUX.find(l=>!E.v.includes(l.id));
+let route=[],routeT=0;
+function guide(){const c=cible();route=[];if(!c)return;const a=proche(E.x,E.y),ile=noeuds[a].ile;let p=G.PO[c.id];const ic=c.id==='mer'?0:noeuds[proche(p[0],p[1])].ile;if(ic!==ile||(c.id==='mer'&&ile===1))p=ile?G.PO.picton:G.PO.mer;route=chemin(a,proche(p[0],p[1],ile))}
+
+// ------------------------------------------------ images
+const img=s=>{const i=new Image();i.decoding='async';i.src=s;return i};
+const iVan=img('van.webp'),iFer=img('ferry.webp'),iDec=img('decor.webp'),tuiles={},dispo=new Set(G.tiles);
+const decor=G.props.map(([k,x,y])=>({k,x,y}));LIEUX.forEach(l=>{const o=G.OF[l.id];if(o)decor.push({k:l.id,x:G.PO[l.id][0]+o[0],y:G.PO[l.id][1]+o[1],lieu:l.id})});
+decor.push({k:'pier',x:G.PO.mer[0]+1,y:G.PO.mer[1]+5},{k:'pier',x:G.PO.picton[0]+5,y:G.PO.picton[1]-5});
+const moutons=G.sheep.map(([x,y],i)=>({x,y,d:i%8,t:i*.37,s:0,vx:0,vy:0}));
+const chm=P=>{const q=new Path2D;P.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));return q};
+const routes=[chm(G.N),chm(G.S1),chm(G.S2)],mer=chm(G.F);
+const coeur=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.translate(48,52);const p=new Path2D('M0 34C-44 4-40-34-18-34-6-34 0-24 0-18 0-24 6-34 18-34 40-34 44 4 0 34Z');x.fillStyle='#a31f45';x.translate(0,5);x.fill(p);x.translate(0,-5);const g=x.createLinearGradient(0,-34,0,34);g.addColorStop(0,'#ff8aa2');g.addColorStop(1,'#f0436b');x.fillStyle=g;x.fill(p);x.fillStyle='#ffffffb0';x.beginPath();x.ellipse(-17,-17,8,5,-.6,0,7);x.fill();return c})();
+
+// ------------------------------------------------ geographie : latitude/longitude -> carte
+// reperes reels des etapes, ajustement affine puis correction locale pour coller a la carte illustree
+const GEO={auckland:[-36.8485,174.7633],hobbiton:[-37.8721,175.6829],rotorua:[-38.1368,176.2497],taupo:[-38.6857,176.0702],wellington:[-41.2866,174.7756],picton:[-41.2906,174.001],kaikoura:[-42.4008,173.6814],christchurch:[-43.5321,172.6362],aoraki:[-43.734,170.096],pukaki:[-44.12,170.17],tekapo:[-44.0047,170.477],queenstown:[-45.0312,168.6626]};
+const proj=(()=>{const K=Object.keys(GEO),C=Math.cos(41*Math.PI/180),u=([la,lo])=>[lo*C,-la],A=K.map(k=>[...u(GEO[k]),1]);
+ const sol=b=>{const M=[[0,0,0],[0,0,0],[0,0,0]],v=[0,0,0];A.forEach((r,i)=>{for(let a=0;a<3;a++){v[a]+=r[a]*b[i];for(let c=0;c<3;c++)M[a][c]+=r[a]*r[c]}});
+  for(let i=0;i<3;i++){let p=i;for(let j=i+1;j<3;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;[M[i],M[p]]=[M[p],M[i]];[v[i],v[p]]=[v[p],v[i]];for(let j=0;j<3;j++)if(j!==i){const f=M[j][i]/M[i][i];for(let c=0;c<3;c++)M[j][c]-=f*M[i][c];v[j]-=f*v[i]}}return v.map((x,i)=>x/M[i][i])};
+ const ax=sol(K.map(k=>G.PO[k][0])),ay=sol(K.map(k=>G.PO[k][1])),af=q=>[ax[0]*q[0]+ax[1]*q[1]+ax[2],ay[0]*q[0]+ay[1]*q[1]+ay[2]];
+ const res=K.map(k=>{const q=u(GEO[k]),p=af(q);return[q,G.PO[k][0]-p[0],G.PO[k][1]-p[1]]});
+ return(la,lo)=>{const q=u([la,lo]),p=af(q);let w=0,dx=0,dy=0;for(const[r,ex,ey]of res){const d=Math.hypot(q[0]-r[0],q[1]-r[1]);if(d<1e-6)return[p[0]+ex,p[1]+ey];const f=1/(d*d*d);w+=f;dx+=f*ex;dy+=f*ey}return[p[0]+dx/w,p[1]+dy/w]}})();
+const enNZ=(la,lo)=>la<-33.5&&la>-47.8&&lo>165.8&&lo<179;
+const surTerre=(x,y)=>{if(terre(x,y))return[x,y];for(let r=.5;r<12;r+=.5)for(let a=0;a<PI2;a+=.4){const X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(terre(X,Y))return[X,Y]}return[x,y]};
+const posLieu=l=>l.id==='mer'?G.F[G.F.length>>1]:G.PO[l.id];
+const etapeProche=(x,y)=>{let b=LIEUX[0],m=1e9;for(const l of LIEUX){const p=posLieu(l),d=dist(p[0],p[1],x,y);if(d<m){m=d;b=l}}return[b,m]};
+
+// ------------------------------------------------ nos avis Google (releves sur le profil Google Maps)
+const AVIS=[
+ {n:'Plateau de tournage Hobbiton',a:'501 Buckland Road, Matamata',g:[-37.8720905,175.6829096],t:"Superbe après-midi à visiter le parc Hobbiton avec une guide parfaite & des paysages à couper le souffle",d:'Paysages panoramiques · Pas d\'attente'},
+ {n:'Blue Lake TOP 10 Holiday Park',a:'723 Tarawera Road, Lake Ōkareka, Rotorua',g:[-38.1871425,176.332463],t:"Emplacement en face d'un joli lac, cuisine avec chauffage et tout ce dont vous avez besoin pour cuisiner, nettoyer et autres, top !",d:'Chambres 5 · Service 5 · Emplacement 5'},
+ {n:'Polynesian Spa',a:'1000 Hinemoa Street, Lakeside, Rotorua',g:[-38.1378947,176.2582214],t:"Superbe spa avec de multiples piscines et une petite vue sur le lac.",d:'Prix raisonnable · Formules spa'},
+ {n:'The Fat Brother Rotorua',a:'1158 Whakaue Street, Rotorua',g:[-38.133031,176.2519509],t:"Très bons burgers et personnel très accueillant :)",d:'Cuisine 5 · Service 5 · Ambiance 5'},
+ {n:'Taupo DeBretts Spa Resort',a:'76 Napier-Taupo Road, Taupō',g:[-38.7033221,176.0979586],t:"Très bon camping avec un accès au spa après une bonne journée, top pour se relaxer et passer une bonne nuit !",d:'Chambres 5 · Service 5 · Emplacement 5'},
+ {n:'Wellington TOP 10 Holiday Park',a:'95 Hutt Park Road, Moera, Lower Hutt',g:[-41.2365524,174.9097482],t:"À 30 minutes en bus du centre de Wellington, jeux sur place et disponible. Tout petit bémol : seul camping TOP 10 sans torchon en cuisine, à prévoir si vous séjournez là-bas :)",d:'Chambres 5 · Service 4 · Emplacement 5'},
+ {n:'Kaikoura TOP 10 Holiday Park',a:'34 Beach Road, Kaikōura',g:[-42.3962455,173.6799833],t:'',d:'Chambres 5 · Service 5 · Emplacement 5'},
+ {n:'Coopers Catch',a:'9 West End, Kaikōura',g:[-42.3998119,173.6810583],t:"Excellente cuisine et de très bons produits à des prix très abordables. Ne réfléchissez pas, allez-y !",d:'Cuisine 5 · Service 5 · Ambiance 5'},
+ {n:'Spencer Beach TOP 10 Holiday Park',a:'100 Heyders Road, Spencerville, Christchurch',g:[-43.4302467,172.7043884],t:'',d:'Chambres 5 · Service 5 · Emplacement 5'},
+ {n:'Hooker Valley Track',a:'Parc national du Mont Cook',g:[-43.7181257,170.0939684],t:"Aller tôt le matin pour éviter les foules et profiter de la balade.",d:'Facile · Aller-retour · Entre deux et trois heures'},
+ {n:'Glentanner Park Centre',a:'3388 Mount Cook Road, Glentanner',g:[-43.911945,170.1215955],t:"Emplacement magnifique, personnel accueillant, petite cheminée pour se réchauffer, je recommande :)",d:'Chambres 5 · Service 5 · Emplacement 5'},
+ {n:'Queenstown Holiday Park Creeksyde',a:'54 Robins Road, Queenstown',g:[-45.0257711,168.6604495],t:'',d:'Chambres 5 · Service 5 · Emplacement 5'},
+ {n:'Flame Bar & Grill',a:'88 Beach Street, Queenstown',g:[-45.0331429,168.65782],t:"Bonne viande bien cuisinée avec belle vue sur le lac, je recommande.",d:'Cuisine 5 · Service 5 · Ambiance 5'}];
+// placement : les avis proches d'une etape sont poses en couronne autour d'elle pour rester lisibles
+{const parEt={};AVIS.forEach((v,i)=>{v.note=5;v.i=i;const p=proj(...v.g);v.vx=p[0];v.vy=p[1];const[l]=etapeProche(p[0],p[1]);v.etape=l.id;const q=posLieu(l);if(dist(q[0],q[1],p[0],p[1])<6.2)(parEt[l.id]=parEt[l.id]||[]).push(v);else{const s=surTerre(p[0],p[1]);v.x=s[0];v.y=s[1]}});
+ for(const id in parEt){const q=G.PO[id],L=parEt[id],a0=Math.atan2(...(()=>{const c=G.OF[id]||[1,0];return[-c[1],-c[0]]})());L.forEach((v,k)=>{const a=a0+(k-(L.length-1)/2)*.85,s=surTerre(q[0]+Math.cos(a)*6.6,q[1]+Math.sin(a)*6.6*EL+2);v.x=s[0];v.y=s[1]})}}
+const etoileSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.800 5.800 6.300.9-4.600 4.400 1.100 6.300L12 17.200l-5.600 3 1.100-6.300L2.900 9.500l6.300-.9z"/></svg>';
+function lireAvis(v,cb){joy=null;touches.clear();$('avt').textContent=v.n;$('ava').textContent=v.a+' · '+(PAR[v.etape]?.n||'');$('avn').textContent='★★★★★';$('avn').setAttribute('aria-label','5 étoiles sur 5');$('avx').textContent=v.t;$('avx').hidden=!v.t;$('avd').textContent=v.d;
+ E.av=E.av||[];if(!E.av.includes(v.i)){E.av.push(v.i);garder()}$('avr').textContent=cb?'Reprendre la route':"Retour à l'album";$('avr').onclick=()=>$('avis').close();if(!$('avis').open)$('avis').showModal()}
+
+// ------------------------------------------------ nos photos : lecture EXIF (GPS, date) et stockage local
+function exif(buf){const b=new Uint8Array(buf);let o=-1;
+ const cherche=(a,z)=>{for(let i=a;i<z-10;i++)if(b[i]===0x45&&b[i+1]===0x78&&b[i+2]===0x69&&b[i+3]===0x66&&b[i+4]===0&&b[i+5]===0&&((b[i+6]===0x49&&b[i+7]===0x49)||(b[i+6]===0x4d&&b[i+7]===0x4d)))return i+6;return -1};
+ o=cherche(0,Math.min(b.length,1<<20));if(o<0&&b.length>1<<20)o=cherche(b.length-(1<<20),b.length);
+ if(o<0){for(let i=0;i<Math.min(b.length,1<<20)-8;i++)if((b[i]===0x49&&b[i+1]===0x49&&b[i+2]===42&&b[i+3]===0)||(b[i]===0x4d&&b[i+1]===0x4d&&b[i+2]===0&&b[i+3]===42)){o=i;break}}
+ if(o<0)return{};const v=new DataView(buf),le=b[o]===0x49,u16=p=>v.getUint16(o+p,le),u32=p=>v.getUint32(o+p,le),r={};
+ const ifd=p=>{const t={};if(o+p+2>b.length)return t;const n=u16(p);for(let k=0;k<n&&k<300;k++){const e=p+2+k*12;if(o+e+12>b.length)break;t[u16(e)]={ty:u16(e+2),c:u32(e+4),off:e+8}}return t};
+ const val=en=>{if(!en)return;const sz={1:1,2:1,3:2,4:4,5:8,10:8}[en.ty]||1,p=en.c*sz>4?u32(en.off):en.off;
+  if(en.ty===2){let s='';for(let i=0;i<en.c-1;i++)s+=String.fromCharCode(b[o+p+i]);return s}
+  if(en.ty===5||en.ty===10){const a=[];for(let i=0;i<en.c;i++){const d=u32(p+i*8+4);a.push(d?u32(p+i*8)/d:0)}return a}
+  if(en.ty===3)return u16(p);if(en.ty===4)return u32(p);return b[o+p]};
+ try{const i0=ifd(u32(4)),ex=i0[0x8769]?ifd(val(i0[0x8769])):{},gp=i0[0x8825]?ifd(val(i0[0x8825])):{};
+  r.date=val(ex[0x9003])||val(i0[0x0132]);
+  const la=val(gp[2]),lo=val(gp[4]);if(la&&lo&&la.length===3){let A=la[0]+la[1]/60+la[2]/3600,B=lo[0]+lo[1]/60+lo[2]/3600;if((val(gp[1])||'N').startsWith('S'))A=-A;if((val(gp[3])||'E').startsWith('W'))B=-B;if(A||B){r.la=A;r.lo=B}}}catch{}
+ return r}
+let bdd=null;const DB=()=>bdd||(bdd=new Promise((ok,ko)=>{try{const q=indexedDB.open('nz-voyage-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}catch(e){ko(e)}}));
+const tx=async(m,f)=>{const d=await DB();return new Promise((ok,ko)=>{const t=d.transaction('ph',m),s=t.objectStore('ph'),r=f(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})};
+let PH=[];const urls={},minis={};
+const url=(p,k='img')=>urls[p.id+k]||(urls[p.id+k]=URL.createObjectURL(p[k]));
+async function chargePhotos(){try{PH=(await tx('readonly',s=>s.getAll()))||[];PH.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.id.localeCompare(b.id))}catch{PH=PH||[]}PH.forEach(p=>{if(p.x!=null&&!minis[p.id]){const i=new Image();i.src=url(p,'mini');minis[p.id]=i}});majPhotos()}
+const garderPhoto=p=>tx('readwrite',s=>s.put(p)).catch(()=>{});
+function majPhotos(){const n=PH.length;$('mes-b').textContent=`Nos photos ajoutées (${n})`;if($('album').open)album(true)}
+const decode=f=>new Promise((ok,ko)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>ok([i,u]);i.onerror=()=>{URL.revokeObjectURL(u);ko()};i.src=u});
+const reduit=(i,m,q)=>{const s=Math.min(1,m/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',q))};
+function dateFR(s){const m=/^(\d{4}):(\d\d):(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''}
+function placePhoto(p){p.x=p.y=null;p.ou='';if(p.la==null)return;if(!enNZ(p.la,p.lo)){p.ou='hors';return}const q=proj(p.la,p.lo),s=surTerre(q[0],q[1]);p.x=s[0];p.y=s[1];const[l]=etapeProche(s[0],s[1]);p.etape=l.id;
+ let b=null,m=1.6;for(const v of AVIS){const d=dist(v.vx,v.vy,q[0],q[1]);if(d<m){m=d;b=v}}p.ou=b?'Près de '+b.n:'Vers '+l.n}
+async function ajoute(files){if(!files.length)return;ouvreMes();const z=$('mliste'),c=document.createElement('p');c.className='charge';z.prepend(c);const neuves=[];let i=0,rates=[];
+ for(const f of files){c.textContent=`Lecture de la photo ${++i} sur ${files.length}…`;let ex={};try{ex=exif(await f.arrayBuffer())}catch{}
+  let im,u;try{[im,u]=await decode(f)}catch{rates.push(f.name);continue}
+  const p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),nom:f.name,cap:'',la:ex.la,lo:ex.lo,date:ex.date||'',etape:cible()?.id||LIEUX[0].id};placePhoto(p);
+  p.img=await reduit(im,1600,.86);p.mini=await reduit(im,300,.8);URL.revokeObjectURL(u);await garderPhoto(p);PH.push(p);neuves.push(p.id);if(p.x!=null){const m=new Image();m.src=url(p,'mini');minis[p.id]=m}}
+ c.remove();majPhotos();ouvreMes(neuves,rates);vibre(20);if(neuves.length)fanfare()}
+function ouvreMes(neuves=[],rates=[]){const z=$('mliste');const opt=LIEUX.concat(FIN).map(l=>`<option value="${l.id}">${l.n}</option>`).join('');
+ z.innerHTML=(rates.length?`<p class="ou"><b class="non">${rates.length} photo(s) n'ont pas pu être ouvertes par ce navigateur (format HEIC ?). Exportez-les en JPEG puis réessayez.</b></p>`:'')+(PH.length?'':'<p class="vide">Aucune photo pour l\'instant. Ajoutez celles de votre téléphone : leur position GPS les place toute seule sur la carte.</p>')+
+  [...PH].sort((a,b)=>neuves.includes(b.id)-neuves.includes(a.id)).map(p=>`<div class="ph" data-id="${p.id}"><img alt="" src="${url(p,'mini')}"><div><p class="ou"></p><select aria-label="Étape">${opt}</select><input aria-label="Légende" placeholder="Légende (facultatif)" maxlength="60"><button class="sup">Retirer</button></div></div>`).join('');
+ z.querySelectorAll('.ph').forEach(e=>{const p=PH.find(q=>q.id===e.dataset.id),ou=e.querySelector('.ou'),dt=dateFR(p.date);
+  ou.innerHTML=p.x!=null?'<b></b>':p.ou==='hors'?'<b class="non">Prise hors de Nouvelle-Zélande : choisissez l\'étape</b>':'<b class="non">Pas de position GPS dans la photo : choisissez l\'étape</b>';if(p.x!=null)ou.firstChild.textContent='📍 '+p.ou;if(dt)ou.append(' · '+dt);
+  const s=e.querySelector('select');s.value=p.etape;s.onchange=()=>{p.etape=s.value;garderPhoto(p)};const t=e.querySelector('input');t.value=p.cap;t.oninput=()=>{p.cap=t.value;garderPhoto(p)};
+  e.querySelector('.sup').onclick=async()=>{await tx('readwrite',s=>s.delete(p.id)).catch(()=>{});PH=PH.filter(q=>q!==p);delete minis[p.id];e.remove();majPhotos();if(!PH.length)ouvreMes()}});
+ if(!$('mes').open)$('mes').showModal()}
+const choisir=()=>{$('fichier').value='';$('fichier').click()};
+$('fichier').onchange=e=>ajoute([...e.target.files]);document.querySelectorAll('.ajoute').forEach(b=>b.onclick=choisir);$('photo-b').onclick=choisir;$('mes-b').onclick=()=>ouvreMes();
+const avecPhotos=l=>{if(l._m)return l;const m=PH.filter(p=>p.etape===l.id).map(p=>[null,p.cap||(p.x!=null?p.ou:'')||'Notre photo',p]),ok=l.id==='fin'||E.v.includes(l.id);return{...l,p:ok?l.p.concat(m):m,_m:1}};
+
+// ------------------------------------------------ son
+// stations : fichier, nom, style, frequence, debut et fin de boucle en secondes
+const RADIOS=[['route','Grande Route','Folk rock, vitres ouvertes','88.2',8*240/116,48*240/116],['surf','La Vague','Surf rock, plein soleil','91.7',4*240/152,36*240/152],['pacifique','Pacifique','Reggae des îles','96.4',4*240/152,52*240/152],['nuit','Nuit étoilée','Synthé, phares allumés','101.3',4*240/104,36*240/104],['miel','Lune de miel','Guitare toute douce','105.8',8*2.4,40*2.4]];
+let ac,sortie,musique,joueur=null,ticket=0;const bandes={};
+function audio(){if(ac){if(ac.state!=='running')ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)();sortie=ac.createGain();sortie.gain.value=E.bruit?1:0;sortie.connect(ac.destination);musique=ac.createGain();musique.gain.value=.55;musique.connect(ac.destination);ac.resume();capte(false)}catch{}}
+function gresille(d=.55){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++){const t=i/x.length;x[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.min(1,t*1.15))*(.6+.4*Math.sin(t*90+Math.sin(t*31)*5))}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(700,ac.currentTime);f.frequency.exponentialRampToValueAtTime(3200,ac.currentTime+d);g.gain.value=.16;s.buffer=b;s.connect(f).connect(g).connect(musique);s.start()}
+function coupe(){if(!joueur)return;const j=joueur;joueur=null;if(j.el){j.el.pause();return}j.g.gain.cancelScheduledValues(ac.currentTime);j.g.gain.setTargetAtTime(0,ac.currentTime,.06);j.s.stop(ac.currentTime+.4)}
+async function capte(bruit=true){if(!ac)return;const n=++ticket,[f,,,,a,b]=RADIOS[E.station];coupe();if(!E.radio)return;if(bruit)gresille();
+ try{if(!bandes[f]){const r=await fetch('r/'+f+'.mp3');if(!r.ok)throw 0;const d=await ac.decodeAudioData(await r.arrayBuffer());for(const k in bandes)delete bandes[k];bandes[f]=d}
+  if(n!==ticket)return;const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+(bruit?.25:0);s.buffer=bandes[f];s.loop=true;s.loopStart=a;s.loopEnd=b;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.3);s.connect(g).connect(musique);s.start(t,bruit?a:0);joueur={s,g}}
+ catch{if(n!==ticket)return;const el=new Audio('r/'+f+'.mp3');el.loop=true;el.volume=.5;el.play().catch(()=>{});joueur={el}}}
+function note(f,t=0,d=.25,v=.12,type='sine'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),q=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(v,q+.012);g.gain.exponentialRampToValueAtTime(.0005,q+d);o.connect(g).connect(sortie);o.start(q);o.stop(q+d+.05)}
+const pouet=()=>{for(const[t,d]of[[0,.13],[.18,.24]])for(const f of[440,554]){note(f,t,d,.07,'sawtooth')}};
+const fanfare=()=>[587,740,880,1175].forEach((f,i)=>{note(f,i*.1,.6,.13,'triangle');note(f*2,i*.1,.4,.04)});
+const vibre=n=>{try{navigator.vibrate?.(n)}catch{}};
+
+// ------------------------------------------------ commandes
+let W=1,H=1,D=1,Z=8,cam={x:E.x,y:E.y,z:1},joy=null;const touches=new Set();
+function taille(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2.5);cv.width=W*D;cv.height=H*D;Z=clamp(Math.min(W,H)/47,7.4,12.5)}
+addEventListener('resize',taille);taille();
+cv.addEventListener('pointerdown',e=>{panneau(false);if(mode!=='route')return;try{cv.setPointerCapture(e.pointerId)}catch{}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};e.preventDefault()});
+cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const l=Math.hypot(dx,dy);if(l>64){joy.x+=dx*(1-64/l);joy.y+=dy*(1-64/l);dx*=64/l;dy*=64/l}joy.dx=dx;joy.dy=dy;if(l>12){pilote(false);if(!vu){vu=true;$('aide').style.opacity=0}}});
+const lache=e=>{if(joy&&e.pointerId===joy.id)joy=null};cv.addEventListener('pointerup',lache);cv.addEventListener('pointercancel',lache);
+const DIR={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||mode!=='route')return;if(DIR[e.code]){touches.add(e.code);pilote(false);vu=true;$('aide').style.opacity=0;e.preventDefault()}else if(e.key==='r'||e.key==='R')station(E.station+1);else if(e.key==='Escape')panneau(false);else if(e.code==='Space'&&e.target===cv){klaxon();e.preventDefault()}else if(e.code==='Enter'&&e.target===cv&&!$('action').hidden)$('action').click()});
+addEventListener('keyup',e=>touches.delete(e.code));addEventListener('blur',()=>{touches.clear();joy=null});
+function pilote(b){if(E.auto===b)return;E.auto=b;$('auto').setAttribute('aria-pressed',b);if(b){vu=true;$('aide').style.opacity=0;guide()}}
+function klaxon(){audio();pouet();vibre(30);moutons.forEach(m=>{const d=dist(m.x,m.y,E.x,E.y);if(d<17)saute(m,d)});bulles.push({x:E.x,y:E.y-6,t:0})}
+function saute(m,d){const a=Math.atan2(m.y-E.y,m.x-E.x)+(Math.sin(m.t*9)*.5);m.vx=Math.cos(a)*7;m.vy=Math.sin(a)*7;m.s=.9+Math.random()*.6;m.d=((Math.round(Math.atan2(-m.vy/EL,m.vx)/(Math.PI/4))%8)+8)%8}
+
+// ------------------------------------------------ visionneuse
+let apres=null,fini='';
+function voir(l,i=0,cb=null){l=avecPhotos(l);joy=null;touches.clear();apres=cb;$('vt').textContent=l.n;$('vs').textContent=l.s;$('rail').innerHTML=l.p.map(([f,c,u],k)=>`<figure><div class="pola">${u?`<img src="${url(u)}" alt="">`:f.endsWith('.mp4')?`<video src="${f}" muted loop playsinline autoplay preload="auto" aria-label="${c}"></video>`:`<img src="p/${f}.webp" alt="${c}" ${k>1?'loading="lazy"':''}>`}<figcaption></figcaption></div></figure>`).join('');
+ [...$('rail').querySelectorAll('figcaption')].forEach((e,k)=>e.textContent=l.p[k][1]);$('points').innerHTML=l.p.map(()=>'<i></i>').join('');fini=l.id==='fin'&&cb?'Terminer':$('album').open?"Retour à l'album":'Reprendre la route';
+ if(!$('vue').open)$('vue').showModal();$('rail').scrollLeft=i*$('rail').clientWidth;points();$('rail').querySelector('video')?.play().catch(()=>{});$('rail').focus({preventScroll:true})}
+const ici=()=>Math.round($('rail').scrollLeft/Math.max(1,$('rail').clientWidth));
+function points(){const k=ici(),n=$('points').children;[...n].forEach((e,i)=>e.className=i===k?'ici':'');$('prec').disabled=k<=0;$('svt').disabled=k>=n.length-1;$('suite').textContent=k>=n.length-1?fini:'Photo suivante'}
+const aller=k=>$('rail').scrollTo({left:k*$('rail').clientWidth,behavior:doux?'auto':'smooth'});
+$('rail').addEventListener('scroll',points,{passive:true});$('prec').onclick=()=>aller(ici()-1);$('svt').onclick=()=>aller(ici()+1);
+$('rail').addEventListener('click',e=>{if(e.target.closest('.pola')&&!$('svt').disabled)aller(ici()+1)});
+$('vue').addEventListener('keydown',e=>{if(e.key==='ArrowRight')aller(ici()+1);else if(e.key==='ArrowLeft')aller(ici()-1);else return;e.preventDefault()});
+$('suite').onclick=()=>$('svt').disabled?$('vue').close():aller(ici()+1);document.querySelectorAll('[data-ferme]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('vue').addEventListener('close',()=>{$('rail').querySelectorAll('video').forEach(v=>v.pause());const f=apres;apres=null;f?.()});
+function album(garde){const X=p=>`${p[0]+40},${p[1]+40}`,L=P=>P.map(X).join(' ');
+ $('cs').innerHTML=[G.N,G.S1,G.S2].map(P=>`<polyline points="${L(P)}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round"/><polyline points="${L(P)}" fill="none" stroke="#5a2a8c" stroke-width="6" stroke-linejoin="round"/>`).join('')+`<polyline points="${L(G.F)}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="9 8"/>`+LIEUX.map(l=>{const p=posLieu(l),v=E.v.includes(l.id);return`<circle cx="${p[0]+40}" cy="${p[1]+40}" r="12" fill="${v?'#52bd27':'#fdfbf5'}" stroke="${v?'#fff':'#5a2a8c'}" stroke-width="5"/>`}).join('')
+  +PH.filter(p=>p.x!=null).map(p=>`<rect x="${p.x+40-10}" y="${p.y+40-10}" width="20" height="20" rx="2" fill="#ff6f8a" stroke="#fff" stroke-width="3.500" transform="rotate(8 ${p.x+40} ${p.y+40})"/>`).join('')
+  +AVIS.map(v=>`<path transform="translate(${v.vx+40-17} ${v.vy+40-17}) scale(1.400)" d="m12 2.8 2.800 5.800 6.300.9-4.600 4.400 1.100 6.300L12 17.200l-5.600 3 1.100-6.300L2.900 9.500l6.300-.9z" fill="#ffd257" stroke="#5a3a00" stroke-width="1.600" stroke-linejoin="round"/>`).join('')
+  +`<circle cx="${E.x+40}" cy="${E.y+40}" r="25" fill="none" stroke="#ff6f8a" stroke-width="7"/>`;
+ const t=LIEUX.concat(E.fini?[FIN]:[]).map(avecPhotos);$('liste').innerHTML=t.map((l,i)=>{const m=PH.filter(p=>p.etape===l.id),v=l.id==='fin'||E.v.includes(l.id)||m.length>0,ok=E.v.includes(l.id)||l.id==='fin',vis=ok?l.p.filter(p=>!(p[0]||'').endsWith('.mp4')):m.map(p=>[null,'',p]),nb=ok?l.p.length:m.length,av=AVIS.filter(a=>a.etape===l.id).length;
+  return`<button class="lieu" data-i="${i}" ${v?'':'disabled'}><div class="pile ${v?'':'v'}">${v?vis.slice(-3).map(p=>`<img src="${p[2]?url(p[2],'mini'):'p/'+p[0]+'_s.webp'}" alt="" loading="lazy">`).join(''):'<svg viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'}</div><span>${l.n}<span>${v?(ok?nb+' souvenir'+(nb>1?'s':'')+(m.length?` dont ${m.length} ajoutée${m.length>1?'s':''}`:''):`${nb} photo${nb>1?'s':''} ajoutée${nb>1?'s':''}`):'À découvrir sur la route'}${av?` · ${av} avis`:''}</span></span></button>`}).join('')
+  +`<h3>Nos avis Google</h3><p class="note">Les ${AVIS.length} lieux de Nouvelle-Zélande où nous avons laissé un avis. Sur la route, roulez jusqu'aux étoiles dorées pour les relire.</p>`
+  +AVIS.map(v=>`<button class="lieu avis-l" data-a="${v.i}"><div class="etoile">${etoileSVG}</div><span></span><small>★ 5</small></button>`).join('');
+ $('liste').querySelectorAll('[data-a]').forEach(b=>{const v=AVIS[b.dataset.a];b.children[1].textContent=v.n;const s=document.createElement('span');s.textContent=(PAR[v.etape]?.n||'')+' · '+(v.t?v.t.slice(0,70)+(v.t.length>70?'…':''):v.d);b.children[1].append(s);b.onclick=()=>lireAvis(v)});
+ $('liste').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>voir(t[b.dataset.i]));if(!$('album').open)$('album').showModal();if(!garde)$('album').scrollTop=0}
+$('album-b').onclick=album;
+
+
+// ------------------------------------------------ diaporama plein ecran
+let DI={L:[],k:0,pause:false,t0:0,reste:0,minu:0,radioAvant:null,cote:0};const DUREE=6000;
+function diapoListe(){const t=LIEUX.concat(E.fini?[FIN]:[]).map(avecPhotos),r=[];t.forEach(l=>l.p.forEach(([f,c,u])=>r.push({src:u?url(u):f.endsWith('.mp4')?f:'p/'+f+'.webp',vid:!u&&f.endsWith('.mp4'),n:l.n,c})));return r}
+function diapoMontre(k,dir=1){const L=DI.L;if(!L.length)return;DI.k=(k+L.length)%L.length;const d=L[DI.k],sc=$('dsc');
+ sc.querySelectorAll('.on').forEach(e=>{e.classList.remove('on');setTimeout(()=>e.remove(),1200)});
+ const fond=document.createElement('img');fond.className='flou';fond.alt='';fond.src=d.vid?'p/IMG_3111.webp':d.src;
+ const el=document.createElement(d.vid?'video':'img');el.src=d.src;if(d.vid){el.muted=true;el.playsInline=true;el.loop=true;el.autoplay=true}else el.alt=d.c;
+ DI.cote=(DI.cote+1)%4;el.style.setProperty('--kx',[1.5,-1.5,1,-1][DI.cote]+'%');el.style.setProperty('--ky',[-1,1,1,-1][DI.cote]+'%');el.style.setProperty('--d',DUREE/1000+1.2+'s');
+ sc.append(fond,el);requestAnimationFrame(()=>requestAnimationFrame(()=>{fond.classList.add('on');el.classList.add('on');if(d.vid)el.play().catch(()=>{})}));
+ if(DI.pause)el.style.animationPlayState='paused';
+ $('dt').textContent=d.n;$('ds').textContent=d.c;$('dn').textContent=(DI.k+1)+' / '+L.length;
+ const nx=L[(DI.k+1)%L.length];if(nx&&!nx.vid)new Image().src=nx.src;
+ DI.reste=DUREE;diapoTempo()}
+function diapoTempo(){clearTimeout(DI.minu);if(DI.pause)return;DI.t0=performance.now();DI.minu=setTimeout(()=>diapoMontre(DI.k+1),DI.reste)}
+function diapoBarre(){if(!$('diapo').open)return;const f=DI.pause?1-DI.reste/DUREE:1-(DI.reste-(performance.now()-DI.t0))/DUREE;$('dbar').style.width=clamp(f,0,1)*100+'%';requestAnimationFrame(diapoBarre)}
+function diapoPause(b){DI.pause=b;if(b){clearTimeout(DI.minu);DI.reste=Math.max(300,DI.reste-(performance.now()-DI.t0))}else diapoTempo();
+ $('dsc').querySelectorAll('.on').forEach(e=>{e.style.animationPlayState=b?'paused':'running';if(e.tagName==='VIDEO')b?e.pause():e.play().catch(()=>{})});
+ $('dpause').setAttribute('aria-label',b?'Lecture':'Pause');$('dpause').innerHTML=b?'<svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>'}
+function diaporama(){joy=null;touches.clear();DI.L=diapoListe();DI.pause=doux;$('dsc').innerHTML='';$('dvide').hidden=!!DI.L.length;
+ audio();DI.radioAvant=E.radio;if(!E.radio){E.radio=true;E.station=4;majson();capte()}
+ document.querySelectorAll('dialog[open]').forEach(d=>d!==$('diapo')&&d.close());$('diapo').showModal();diapoPause(DI.pause);if(DI.L.length)diapoMontre(0);requestAnimationFrame(diapoBarre);$('dzone').focus()}
+$('diapo').addEventListener('close',()=>{clearTimeout(DI.minu);$('dsc').innerHTML='';if(DI.radioAvant===false){E.radio=false;majson();capte()}DI.radioAvant=null});
+$('dprec').onclick=()=>diapoMontre(DI.k-1,-1);$('dsvt').onclick=()=>diapoMontre(DI.k+1);$('dpause').onclick=()=>diapoPause(!DI.pause);
+$('dzone').onclick=e=>{const x=e.clientX/innerWidth;if(x<.25)diapoMontre(DI.k-1);else if(x>.75)diapoMontre(DI.k+1);else diapoPause(!DI.pause)};
+$('diapo').addEventListener('keydown',e=>{if(e.key==='ArrowRight')diapoMontre(DI.k+1);else if(e.key==='ArrowLeft')diapoMontre(DI.k-1);else if(e.key===' '){diapoPause(!DI.pause)}else return;e.preventDefault()});
+$('diapo-b').onclick=diaporama;$('f3').onclick=()=>{$('fin').close();diaporama()};
+// ------------------------------------------------ deroulement
+const bulles=[],conf=[],pouss=[];
+function hud(){const c=cible();$('et1').textContent=c?'Prochaine étape':'Voyage terminé';$('et2').textContent=c?(c.id==='mer'?'Le ferry':c.n):'Roulez librement';$('compte').textContent=E.v.length+'/12';$('nc').textContent=E.h.length}
+function fete(x,y,n=34){if(doux)n=8;for(let i=0;i<n;i++){const a=Math.random()*PI2,v=6+Math.random()*13;conf.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-9,t:0,l:.9+Math.random()*.8,r:.8+Math.random()*1.1})}}
+function atteint(id){const l=PAR[id];if(E.v.includes(id))return;E.v.push(id);garder();hud();vit=0;mode='arrive';fanfare();vibre([40,60,40]);fete(E.x,E.y);l.p.forEach(q=>{if(!q[0].endsWith('.mp4'))new Image().src='p/'+q[0]+'.webp'});
+ setTimeout(()=>{mode='route';voir(l,0,()=>{guide();if(!cible()&&!E.fini){E.fini=true;garder();voir(FIN,0,bouquet)}})},doux?300:1050)}
+function bouquet(){$('fp').textContent=TOT-1;$('fc').textContent=E.h.length;fanfare();$('fin').showModal()}
+$('f1').onclick=()=>{$('fin').close();album()};$('f2').onclick=()=>$('fin').close();
+function embarque(){if(transit)return;const nord=noeuds[proche(E.x,E.y)].ile===0;transit={P:nord?G.F:[...G.F].reverse(),u:0,nord};mode='ferry';joy=null;vit=0;$('action').hidden=true;note(110,0,1.1,.16,'sawtooth');note(139,0,1.1,.12,'sawtooth')}
+function debarque(){const p=transit.nord?G.S1:[...G.N].reverse();E.x=p[2][0];E.y=p[2][1];E.a=Math.atan2(p[5][1]-p[2][1],p[5][0]-p[2][0]);transit=null;mode='route';garder();guide();if(!E.v.includes('mer'))atteint('mer')}
+let faire=null;$('action').onclick=()=>faire?.();
+function contexte(){let t='',f=null;const nr=['mer','picton'].find(k=>dist(E.x,E.y,...G.PO[k])<4.8);if(nr){t='Prendre le ferry';f=embarque;if(E.auto){const c=cible(),i=noeuds[proche(E.x,E.y)].ile;if(c&&route.length<4&&((i===0)===(nr==='mer'))){embarque();return}}}
+ else{const l=LIEUX.find(l=>l.id!=='mer'&&dist(E.x,E.y,...G.PO[l.id])<4.4);if(l){if(!E.v.includes(l.id)){atteint(l.id);return}t='Revoir les photos';f=()=>voir(l,0,guide)}
+  else{const v=AVIS.find(v=>dist(E.x,E.y,v.x,v.y)<2.8);if(v){t='Lire notre avis ★';f=()=>lireAvis(v,true)}}}
+ faire=f;if($('action').textContent!==t)$('action').textContent=t;$('action').hidden=!f}
+
+function avance(dt){
+ let tx=0,ty=0,g=0;
+ if(joy){const l=Math.hypot(joy.dx,joy.dy);if(l>10){tx=joy.dx/l;ty=joy.dy/l;g=clamp((l-6)/42,.25,1)}}
+ for(const k of touches){tx+=DIR[k][0];ty+=DIR[k][1];g=1}
+ if(E.auto&&!g&&route.length){let k=0,m=1e9;route.forEach((n,i)=>{const d=dist(noeuds[n].x,noeuds[n].y,E.x,E.y);if(d<m){m=d;k=i}});const n=noeuds[route[Math.min(route.length-1,k+2)]];tx=n.x-E.x;ty=n.y-E.y;g=1;if(k>=route.length-1&&m<1)g=0}
+ const nr=noeuds[proche(E.x,E.y)],hors=dist(nr.x,nr.y,E.x,E.y)>3.4,vmax=(hors?9.5:14.5);
+ if(g){const w=Math.atan2(ty,tx);let d=((w-E.a+Math.PI*3)%PI2)-Math.PI;const r=(E.auto?5.5:4.4)*dt;E.a+=clamp(d,-r,r);vit+=(vmax*g*(Math.abs(d)>1.6?.35:1)-vit)*Math.min(1,dt*3)}else vit*=Math.exp(-dt*4);
+ if(vit>.05){const c=Math.cos(E.a),s=Math.sin(E.a),nx=E.x+c*vit*dt,ny=E.y+s*vit*dt;if(terre(nx+c*1.2,ny+s*1.2)){E.x=nx;E.y=ny}else if(terre(nx+Math.sign(c),E.y)){E.x=nx;vit*=.97}else if(terre(E.x,ny+Math.sign(s))){E.y=ny;vit*=.97}else vit*=.5;
+  if(vit>5&&Math.random()<dt*(hors?30:13)&&!doux){const q=(Math.random()-.5)*2;pouss.push({x:E.x-c*3.6+s*q,y:E.y-s*3.6-c*q,t:0,r:.5+Math.random()*.5,c:hors?'#e4cfa0':'#f4efe2'})}}
+ G.hearts.forEach((h,i)=>{if(!E.h.includes(i)&&dist(h[0],h[1],E.x,E.y)<3.1){E.h.push(i);hud();note(660*Math.pow(2,(E.h.length%8)/12*1.5),0,.3,.12);note(1320*Math.pow(2,(E.h.length%8)/12*1.5),.07,.3,.07);vibre(12);fete(h[0],h[1],5)}});
+ for(const m of moutons){if(m.s<=0&&dist(m.x,m.y,E.x,E.y)<4.6)saute(m,0)}
+ if((routeT-=dt)<0){routeT=.4;guide()}
+ contexte();
+}
+function vie(dt){for(const m of moutons){m.t+=dt;if(m.s>0){m.s-=dt;const x=m.x+m.vx*dt,y=m.y+m.vy*dt;if(terre(x,y)){m.x=x;m.y=y}}}
+ for(const[a,l]of[[conf,0],[pouss,.8],[bulles,1]])for(let i=a.length;i--;){const p=a[i];p.t+=dt;if(p.vx!==undefined){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=24*dt}if(p.t>(p.l||l))a.splice(i,1)}}
+
+// ------------------------------------------------ dessin
+const sprite=(i,n,cols,c,dens,x,y,a,k=1)=>{const f=((Math.round(Math.atan2(-Math.sin(a)/EL,Math.cos(a))/PI2*n)%n)+n)%n,w=c/dens*MU*k;cx.drawImage(i,f%cols*c,(f/cols|0)*c,c,c,x-w/2,y-w/2,w,w)};
+const pose=(k,x,y,s=1)=>{const q=G.sp[k];if(!q)return;const u=MU/48*s;cx.drawImage(iDec,q[0],q[1],q[2],q[3],x-q[4]*u,y-q[5]*u,q[2]*u,q[3]*u)};
+function texte(t,x,y,px,f='600 {}px "Fira Sans",sans-serif'){cx.font=f.replace('{}',px);cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,x,y)}
+function pancarte(t,x,y,vuL){const s=1/Z;cx.save();cx.translate(x,y);cx.scale(s,s);cx.font='600 15px "Fira Sans",sans-serif';const w=cx.measureText(t).width+24;cx.fillStyle='#063d2766';cx.beginPath();cx.roundRect(-w/2,-12,w,30,7);cx.fill();cx.fillStyle='#0a5c3a';cx.beginPath();cx.roundRect(-w/2,-15,w,30,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=1.6;cx.beginPath();cx.roundRect(-w/2+3,-12,w-6,24,5);cx.stroke();cx.fillStyle='#fff';texte(t,0,1,15);cx.restore()}
+function bulle(x,y,t){const s=1/Z,b=doux?0:Math.sin(t*3.2)*5;cx.save();cx.translate(x,y);cx.scale(s,s);cx.translate(0,b);cx.fillStyle='#0003';cx.beginPath();cx.ellipse(0,3,25,25,0,0,7);cx.fill();cx.fillStyle='#5a2a8c';cx.beginPath();cx.arc(0,0,25,0,7);cx.moveTo(-9,21);cx.lineTo(0,36);cx.lineTo(9,21);cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.beginPath();cx.arc(0,0,23.5,0,7);cx.stroke();cx.lineWidth=2.4;cx.lineJoin='round';cx.beginPath();cx.roundRect(-12,-8,24,17,4);cx.moveTo(-5,-8);cx.lineTo(-3,-12);cx.lineTo(3,-12);cx.lineTo(5,-8);cx.moveTo(4.5,.5);cx.arc(0,.5,4.5,0,7);cx.stroke();cx.restore()}
+const etoileP=new Path2D('m0-11 3.300 6.800 7.400 1-5.400 5.200 1.300 7.400L0 6 -6.600 9.400l1.300-7.400L-10.700-3.200l7.400-1z');
+function epingle(v,t){const s=1/Z,lu=(E.av||[]).includes(v.i),b=doux?0:Math.sin(t*2.6+v.i)*2.5;cx.save();cx.translate(v.x,v.y);cx.fillStyle='#0003';cx.beginPath();cx.ellipse(0,.2,.9,.42,0,0,7);cx.fill();cx.scale(s,s);cx.fillStyle='#fff';cx.fillRect(-1.5,-22,3,22);cx.translate(0,-30+b);
+ cx.fillStyle=lu?'#c9b27a':'#ffd257';cx.strokeStyle='#5a3a00';cx.lineWidth=2.2;cx.beginPath();cx.arc(0,0,15,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();cx.fillStyle='#7a4c00';cx.fill(etoileP);cx.restore()}
+function polaroid(p){const s=1/Z,i=minis[p.id];if(!i.complete||!i.naturalWidth)return;const w=30,h=w*i.naturalHeight/i.naturalWidth,H=Math.min(h,40);cx.save();cx.translate(p.x,p.y);cx.scale(s,s);cx.rotate(((p.id.charCodeAt(3)%7)-3)*.05);cx.translate(0,-H/2-14);
+ cx.fillStyle='#0005';cx.fillRect(-w/2-3,-H/2-1,w+6,H+13);cx.fillStyle='#fdfbf5';cx.fillRect(-w/2-4,-H/2-4,w+8,H+14);cx.drawImage(i,0,(h-H)/2*i.naturalWidth/w,i.naturalWidth,H*i.naturalWidth/w,-w/2,-H/2,w,H);cx.restore()}
+function dessine(t){
+ const zz=Z*cam.z,k=zz*D,ox=W*D/2-cam.x*k,oy=H*D/2-cam.y*k,x0=-ox/k,y0=-oy/k,x1=x0+W/zz,y1=y0+H/zz;
+ cx.setTransform(1,0,0,1,0,0);cx.fillStyle=G.sea;cx.fillRect(0,0,cv.width,cv.height);
+ for(let j=Math.floor((y0+40)/102.4);j<=(y1+40)/102.4;j++)for(let i=Math.floor((x0+40)/102.4);i<=(x1+40)/102.4;i++){const n=i+'_'+j;if(!dispo.has(n))continue;const im=tuiles[n]||(tuiles[n]=img('m/'+n+'.webp'));if(!im.complete||!im.naturalWidth)continue;const a=Math.round(ox+(i*102.4-40)*k),b=Math.round(oy+(j*102.4-40)*k);cx.drawImage(im,a,b,Math.round(ox+((i*1024+im.naturalWidth)/10-40)*k)-a,Math.round(oy+((j*1024+im.naturalHeight)/10-40)*k)-b)}
+ cx.setTransform(k,0,0,k,ox,oy);cx.lineJoin=cx.lineCap='round';
+ const vis=(x,y,m=9)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m+6;
+ cx.strokeStyle='#ffffffa0';cx.lineWidth=.45;cx.setLineDash([1.6,1.7]);cx.stroke(mer);cx.setLineDash([]);
+ for(const[c,w]of[['#6b5a3a55',6.1],['#efe6cf',5.3],['#5c6268',4.5]]){cx.strokeStyle=c;cx.lineWidth=w;routes.forEach(r=>cx.stroke(r))}
+ cx.strokeStyle='#ffffffd0';cx.lineWidth=.28;cx.setLineDash([1.5,1.7]);cx.lineCap='butt';routes.forEach(r=>cx.stroke(r));cx.setLineDash([]);cx.lineCap='round';
+ if(mode==='route'&&route.length>3){cx.fillStyle='#ffd257';const ph=doux?0:(t*3)%4;for(let i=2;i<Math.min(route.length-1,26);i++){const a=noeuds[route[i]],b=noeuds[route[i+1]];if((i+4-Math.floor(ph))%4)continue;const f=ph%1,x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;if(!vis(x,y))continue;cx.save();cx.translate(x,y);cx.rotate(Math.atan2(b.y-a.y,b.x-a.x));cx.beginPath();cx.moveTo(1.1,0);cx.lineTo(-.7,-1.25);cx.lineTo(-.2,0);cx.lineTo(-.7,1.25);cx.fill();cx.restore()}}
+ for(const l of LIEUX){const p=G.PO[l.id];if(!vis(p[0],p[1]))continue;const v=E.v.includes(l.id);cx.save();cx.translate(p[0],p[1]);cx.scale(1,EL);cx.lineWidth=.7;cx.strokeStyle=v?'#ffffff80':'#fff';cx.setLineDash([2.2,1.7]);cx.lineDashOffset=doux||v?0:-t*3;cx.beginPath();cx.arc(0,0,4.3,0,7);cx.stroke();cx.setLineDash([]);if(!v){cx.fillStyle='#ffd25740';cx.fill()}cx.restore()}
+ for(const p of pouss){const f=p.t/.8;cx.globalAlpha=(1-f)*.75;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y-f*1.4,p.r*(1+f*1.8),0,7);cx.fill()}cx.globalAlpha=1;
+ const L=[];for(const d of decor)if(vis(d.x,d.y,17))L.push(d);for(const m of moutons)if(vis(m.x,m.y))L.push({m,y:m.y,x:m.x});
+ G.hearts.forEach((h,i)=>{if(vis(h[0],h[1])&&!E.h.includes(i))L.push({h,i,x:h[0],y:h[1]})});
+ if(mode!=='accueil'){for(const v of AVIS)if(vis(v.x,v.y))L.push({av:v,x:v.x,y:v.y});for(const p of PH)if(p.x!=null&&vis(p.x,p.y)&&minis[p.id])L.push({ph:p,x:p.x,y:p.y})}
+ if(mode!=='ferry'&&mode!=='accueil')L.push({van:1,x:E.x,y:E.y+.6});
+ L.sort((a,b)=>a.y-b.y);
+ for(const d of L){
+  if(d.av)epingle(d.av,t);else if(d.ph)polaroid(d.ph);
+  else if(d.van)sprite(iVan,72,9,G.vc,46,E.x,E.y-(vit>2&&!doux?Math.abs(Math.sin(t*17))*.12:0),E.a);
+  else if(d.m){const h=d.m.s>0?Math.abs(Math.sin(d.m.t*11))*1.3:0;pose('sheep'+d.m.d,d.x,d.y-h,.92)}
+  else if(d.h){const b=doux?0:Math.sin(t*3+d.i)*.35,w=3.1;cx.fillStyle='#0003';cx.beginPath();cx.ellipse(d.x,d.y+.3,.9,.45,0,0,7);cx.fill();cx.drawImage(coeur,d.x-w/2,d.y-w-.4+b,w,w)}
+  else{pose(d.k,d.x,d.y,d.lieu?1.05:d.k==='pier'?.8:1);if(d.k==='rotorua'&&!doux)for(let i=0;i<7;i++){const f=(t*.28+i/7)%1;cx.globalAlpha=Math.sin(f*Math.PI)*.5;cx.fillStyle='#fff';cx.beginPath();cx.arc(d.x+Math.sin(i*2.4+t*.6)*2.4+f*1.5,d.y-1-f*9,1+f*2.1,0,7);cx.fill()}cx.globalAlpha=1}}
+ if(transit){const P=transit.P,f=transit.u*(P.length-1),i=Math.min(P.length-2,f|0),q=f-i,a=P[Math.max(0,i-3)],b=P[Math.min(P.length-1,i+4)],x=P[i][0]+(P[i+1][0]-P[i][0])*q,y=P[i][1]+(P[i+1][1]-P[i][1])*q,w=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  transit.a=transit.a===undefined?w:transit.a+(((w-transit.a+Math.PI*3)%PI2)-Math.PI)*.05;transit.x=x;transit.y=y;
+  cx.fillStyle='#fff';for(let n=2;n<18;n++){const j=Math.max(0,f-n*.75),c=P[j|0];if(j<=0)break;cx.globalAlpha=(1-n/18)*.4;for(const s of[-1,1]){cx.beginPath();cx.arc(c[0]-Math.sin(transit.a)*s*(1.2+n*.16),c[1]+Math.cos(transit.a)*s*(1.2+n*.16),.7+n*.07,0,7);cx.fill()}}cx.globalAlpha=1;
+  sprite(iFer,48,8,G.fc,34,x,y+(doux?0:Math.sin(t*2.4)*.15),transit.a,.98)}
+ if(mode!=='accueil')for(const l of LIEUX){const p=G.PO[l.id];if(!vis(p[0],p[1],14))continue;const o=G.OF[l.id]||[0,0],lx=p[0]+o[0],ly=p[1]+o[1],s=G.sp[l.id],h=s?s[5]*MU/48*1.05:7;pancarte(l.id==='mer'?'Ferry':l.n,l.id==='mer'?p[0]+7:lx,s?ly+(s[3]-s[5])*MU/48*.72+1.4:ly+9,0);if(!E.v.includes(l.id))bulle(l.id==='mer'?p[0]+1:lx,ly-h-5.2,t+p[0])}
+ for(const c of conf){cx.globalAlpha=clamp((c.l-c.t)*3,0,1);cx.drawImage(coeur,c.x-c.r,c.y-c.r,c.r*2,c.r*2)}cx.globalAlpha=1;
+ for(const b of bulles){cx.globalAlpha=1-b.t;cx.fillStyle='#fff';texte('Pouet !',b.x+3,b.y-4-b.t*3,3.1,'italic 600 {}px Lora,serif');cx.globalAlpha=1}
+ // direction de l'etape si elle est hors de l'ecran
+ cx.setTransform(D,0,0,D,0,0);
+ if(joy){cx.fillStyle='#ffffff2e';cx.strokeStyle='#ffffffb0';cx.lineWidth=2;cx.beginPath();cx.arc(joy.x,joy.y,58,0,7);cx.fill();cx.stroke();cx.fillStyle='#fdfbf5';cx.beginPath();cx.arc(joy.x+joy.dx*.8,joy.y+joy.dy*.8,25,0,7);cx.fill()}
+}
+
+// ------------------------------------------------ boucle
+let av=0,tps=0;
+function pas(dt){tps+=dt;
+ if(mode==='route'&&!document.querySelector('dialog[open]'))avance(dt);
+ if(mode==='ferry'){transit.u+=dt/6.5;if(transit.u>=1){debarque()}}
+ vie(dt);let cxv=E.x,cyv=E.y,z=1;
+ if(mode==='accueil'){const n=G.N[Math.floor((tps*2.2)%(G.N.length-1))],m=G.N[Math.floor((tps*2.2)%(G.N.length-1))+1],f=(tps*2.2)%1;cxv=n[0]+(m[0]-n[0])*f;cyv=n[1]+(m[1]-n[1])*f;z=.9}
+ else if(transit&&transit.x){cxv=transit.x;cyv=transit.y;z=.92}
+ else{cxv+=Math.cos(E.a)*vit*.28;cyv+=Math.sin(E.a)*vit*.28;z=mode==='arrive'?1.16:1.03-vit*.0075}
+ const e=1-Math.exp(-dt*(mode==='accueil'?8:4));cam.x+=(cxv-cam.x)*e;cam.y+=(cyv-cam.y)*e;cam.z+=(z-cam.z)*(1-Math.exp(-dt*2.5))}
+function boucle(ms){const dt=Math.min(.05,(ms-av)/1000||0);av=ms;if(!document.hidden){pas(dt);dessine(tps)}requestAnimationFrame(boucle)}
+
+// ------------------------------------------------ demarrage
+const joue=()=>{audio();$('accueil').style.opacity=0;setTimeout(()=>$('accueil').hidden=true,doux?0:600);$('hud').hidden=false;mode='route';cam.x=E.x;cam.y=E.y;cam.z=doux?1:.6;hud();guide();annonce();if(E.v.length||E.h.length)$('aide').style.opacity=0,vu=true;$('auto').setAttribute('aria-pressed',E.auto);cv.focus()};
+$('jouer').onclick=joue;$('zero').onclick=()=>{E={...depart(),station:E.station,radio:E.radio,bruit:E.bruit};garder();joue()};
+$('auto').onclick=()=>pilote(!E.auto);$('klaxon').onclick=klaxon;
+$('touches').innerHTML=RADIOS.map((r,i)=>`<button data-i="${i}" aria-label="${r[1]}, ${r[2]}">${i+1}</button>`).join('');
+const majson=()=>{const r=RADIOS[E.station];$('rn').textContent=E.radio?r[1]:'Radio éteinte';$('rg').textContent=E.radio?r[2]:'Le bruit de la route';$('freq').textContent=r[3];$('aiguille').style.left=6+(r[3]-87)/20*88+'%';[...$('touches').children].forEach((b,i)=>b.setAttribute('aria-pressed',E.radio&&i===E.station));$('rp').setAttribute('aria-pressed',E.radio);$('rb').setAttribute('aria-pressed',E.bruit);if(sortie)sortie.gain.value=E.bruit?1:0};
+let minut=0;const annonce=()=>{$('onde').textContent=E.radio?RADIOS[E.station][1]+' '+RADIOS[E.station][3]:'Radio éteinte';$('onde').classList.add('vu');clearTimeout(minut);minut=setTimeout(()=>$('onde').classList.remove('vu'),2800)};
+const panneau=b=>{$('radio').hidden=!b;$('son').setAttribute('aria-expanded',b);if(b)$('onde').classList.remove('vu')};
+function station(i){E.station=(i+RADIOS.length)%RADIOS.length;E.radio=true;audio();majson();capte();garder();vibre(8);if($('radio').hidden)annonce()}
+$('son').onclick=()=>panneau($('radio').hidden);$('touches').onclick=e=>{const b=e.target.closest('button');if(b)station(+b.dataset.i)};
+$('rp').onclick=()=>{E.radio=!E.radio;audio();majson();capte();garder()};$('rb').onclick=()=>{E.bruit=!E.bruit;majson();garder()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){garder();ac?.suspend();joueur?.el?.pause()}else if(mode!=='accueil'){ac?.resume();joueur?.el?.play().catch(()=>{})}});
+setInterval(()=>{if(mode==='route')garder()},4000);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...E}));
+const start=d=>{adopte(d&&d.v?d:lire());chargePhotos();cam.x=E.x;cam.y=E.y;majson();const deb=E.v.length>0;requestAnimationFrame(boucle);
+ const att=[iVan,iFer,iDec];let n=0;const ok=()=>{n++;$('jouer').textContent=n<att.length?`Chargement ${Math.round(n/att.length*100)} %`:deb?'Continuer':'Jouer';if(n>=att.length){$('jouer').disabled=false;$('zero').hidden=!deb}};
+ att.forEach(i=>i.complete&&i.naturalWidth?ok():(i.onload=i.onerror=ok))};
+hot?.ready?hot.ready(start):start(hot?.data);
+window.__jeu={DI,diaporama,AVIS,proj,exif,get PH(){return PH},get E(){return E},cam,get mode(){return mode},pas,dessine,get route(){return route}};
+}
+</script>
+</body>
+</html>
