@@ -10,6 +10,10 @@ Petit jeu de conduite pour téléphone : on pilote un van « Just Married » sur
 - Ajout de photos : la position GPS (EXIF) place chaque photo sur la carte et dans l'étape la plus proche. Les photos ajoutées restent dans le navigateur (IndexedDB).
 - Diaporama plein écran avec zoom lent et la radio du van en fond.
 
+## Lune de Route
+
+Le dossier [`lune-de-route/`](lune-de-route/) contient l'application qui permet à d'autres couples de créer, jouer et partager leur propre voyage.
+
 ## Lancer en local
 
 Le jeu est un site statique, sans compilation. Il faut le servir par HTTP (pas en ouvrant le fichier directement) :
